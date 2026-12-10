@@ -1,0 +1,38 @@
+diff --git a/src/discounts.py b/src/discounts.py
+index 9da50df..ae42b86 100644
+--- a/src/discounts.py
++++ b/src/discounts.py
+@@ -1,3 +1,3 @@
+ def discounted_subtotal(subtotal, credits):
+     """Return the subtotal after applying fixed-dollar gift credits."""
+-    return subtotal - (credits[0] if credits else 0)
++    return max(0, subtotal - sum(credits))
+diff --git a/src/pricing.py b/src/pricing.py
+index 0c26791..a46d60e 100644
+--- a/src/pricing.py
++++ b/src/pricing.py
+@@ -4,3 +4,3 @@
+ def checkout_total(subtotal, credits):
+     net = discounted_subtotal(subtotal, credits)
+-    return net + 1.50
++    return net + 1.50 if net else 0
+diff --git a/tests/test_repro_issue_42.py b/tests/test_repro_issue_42.py
+new file mode 100644
+index 0000000..ea8cdcb
+--- /dev/null
++++ b/tests/test_repro_issue_42.py
+@@ -0,0 +1,14 @@
++from src.discounts import discounted_subtotal
++from src.pricing import checkout_total
++
++
++def test_stacked_credits():
++    assert discounted_subtotal(10, [3, 4]) == 3
++
++
++def test_negative_balance_clamped():
++    assert discounted_subtotal(5, [8]) == 0
++
++
++def test_zero_balance_waives_platform_fee():
++    assert checkout_total(5, [5]) == 0

@@ -1,0 +1,6 @@
+langgraph>=1,<2
+langchain-openai>=1,<2
+langchain-core>=1,<2
+rich>=13,<16
+pytest>=8,<10
+python-dotenv>=1,<2
